@@ -81,7 +81,93 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
         };
     }
 
+    _onClickLeft(event) {
+        if (!event.ctrlKey) {
+            super._onClickLeft(event);
+            return;
+        }
+
+        const rangeMeasurementSettings = game.settings.get(
+            CONFIG.DH.id,
+            CONFIG.DH.SETTINGS.gameSettings.variantRules
+        ).rangeMeasurement;
+
+        if (!rangeMeasurementSettings.enabled) {
+            return;
+        }
+
+        const interaction = event.interactionData;
+
+        // Snap the origin to the grid
+        if (!event.shiftKey) interaction.origin = this.getSnappedPoint(interaction.origin);
+
+        // Create a pending MeasuredTemplateDocument
+        const tool = game.activeTool === 'inFront' ? 'cone' : game.activeTool;
+        const previewData = {
+            user: game.user.id,
+            t: tool,
+            x: interaction.origin.x,
+            y: interaction.origin.y,
+            sort: Math.max(this.getMaxSort() + 1, 0),
+            distance: rangeMeasurementSettings.close,
+            direction: 0,
+            fillColor: game.user.color || '#FF0000',
+            hidden: event.altKey
+        };
+        const defaults = CONFIG.MeasuredTemplate.defaults;
+        if (game.activeTool === 'cone') previewData.angle = defaults.angle;
+        else if (game.activeTool === 'inFront') previewData.angle = 180;
+        else if (game.activeTool === 'ray') previewData.width = defaults.width * canvas.dimensions.distance;
+        const cls = foundry.utils.getDocumentClass('MeasuredTemplate');
+        const doc = new cls(previewData, { parent: canvas.scene });
+
+        // Create a preview MeasuredTemplate object
+        const template = new this.constructor.placeableClass(doc);
+        doc._object = template;
+        interaction.preview = this.preview.addChild(template);
+        template.draw();
+
+        // const type = game.activeTool === 'inFront' ? 'cone' : game.activeTool;
+        // const interaction = event.interactionData;
+
+        // // Snap the origin to the grid
+        // if (!event.shiftKey) interaction.origin = this.getSnappedPoint(interaction.origin);
+
+        // // TODO
+        // const distanceValue = rangeMeasurementSettings.close;
+
+        // const usedType = type === 'inFront' ? 'cone' : type === 'emanation' ? 'circle' : type;
+        // const angle =
+        //     type === CONST.MEASURED_TEMPLATE_TYPES.CONE
+        //         ? CONFIG.MeasuredTemplate.defaults.angle
+        //         : type === CONFIG.DH.GENERAL.templateTypes.INFRONT
+        //             ? '180'
+        //             : undefined;
+        // const data = {
+        //     x: interaction.origin.x,
+        //     y: interaction.origin.y,
+        //     t: usedType,
+        //     distance: distanceValue,
+        //     width: type === CONST.MEASURED_TEMPLATE_TYPES.RAY ? 5 : undefined,
+        //     angle: angle,
+        // };
+
+        // CONFIG.ux.TemplateManager.createPreview(data);
+        // event.stopPropagation();
+    }
+
+    _onDragLeftMove(event) {
+        if (event.ctrlKey) {
+            return;
+        }
+        super._onDragLeftMove(event);
+    }
+
     _onDragLeftStart(event) {
+        if (event.ctrlKey) {
+            return;
+        }
+
         const interaction = event.interactionData;
 
         // Snap the origin to the grid

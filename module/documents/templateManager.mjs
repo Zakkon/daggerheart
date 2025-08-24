@@ -12,6 +12,12 @@ export default class DhTemplateManager {
     async createPreview(data) {
         const template = await canvas.templates._createPreview(data, { renderSheet: false });
 
+        if (this.#activePreview) {
+            console.log("Old activePreview: ", this.#activePreview);
+            console.log("canvas stage off", canvas?.stage?.off);
+            console.log("canvas stage on", canvas?.stage?.on);
+        }
+
         this.#activePreview = {
             document: template.document,
             object: template,
@@ -77,12 +83,15 @@ export default class DhTemplateManager {
      * @param {contextmenu Event} event
      */
     #cancelTemplate(event) {
-        const { mousemove, mousedown, contextmenu } = this.#activePreview.events;
+        console.log("#cancelTemplate called", event);
+        const { mousemove, mousedown, contextmenu, wheel } = this.#activePreview.events;
         canvas.templates._onDragLeftCancel(event);
 
         canvas.stage.off('mousemove', mousemove);
         canvas.stage.off('mousedown', mousedown);
+        canvas.app.view.removeEventListener('wheel', wheel);
         canvas.app.view.removeEventListener('contextmenu', contextmenu);
+        this.#activePreview = undefined;
     }
 
     /**
