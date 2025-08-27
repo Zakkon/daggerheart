@@ -1,4 +1,37 @@
 export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer {
+
+    static handlePreset(event, active) {
+        console.log("handlePreset", event, active);
+        const rangeMeasurementSettings = game.settings.get(
+            CONFIG.DH.id,
+            CONFIG.DH.SETTINGS.gameSettings.variantRules
+        ).rangeMeasurement;
+        const tmpFlag = game.user.flags?.preset;
+        if (tmpFlag) {
+            switch (tmpFlag) {
+                case rangeMeasurementSettings.melee:
+                    game.user.flags.preset = rangeMeasurementSettings.veryClose;
+                    break;
+            
+                case rangeMeasurementSettings.veryClose:
+                    game.user.flags.preset = rangeMeasurementSettings.close;
+                    break;
+            
+                case rangeMeasurementSettings.close:
+                    game.user.flags.preset = rangeMeasurementSettings.far;
+                    break;
+            
+                case rangeMeasurementSettings.far:
+                default:
+                    game.user.flags.preset = undefined;
+                    break;            
+            }
+        } else {
+            game.user.flags.preset = rangeMeasurementSettings.melee;
+        }
+        console.log("preset is now: ", game.user.flags?.preset);
+    }
+
     static prepareSceneControls() {
         const sc = foundry.applications.ui.SceneControls;
         return {
@@ -12,6 +45,14 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
             },
             onToolChange: () => canvas.templates.setAllRenderFlags({ refreshState: true }),
             tools: {
+                presets: {
+                    name: 'presets',
+                    order: 0,
+                    title: 'Preset Templates', // LOCALISE
+                    icon: 'fa-solid fa-shield', // Need icon
+                    onChange: (event, active) => DhTemplateLayer.handlePreset(event, active),
+                    button: true
+                },
                 circle: {
                     name: 'circle',
                     order: 1,
@@ -82,10 +123,10 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
     }
 
     _onClickLeft(event) {
-        if (!event.ctrlKey) {
+        // if (!(game.user.flags?.preset)) {
             super._onClickLeft(event);
-            return;
-        }
+        //     return;
+        // }
 
         const rangeMeasurementSettings = game.settings.get(
             CONFIG.DH.id,
@@ -95,6 +136,13 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
         if (!rangeMeasurementSettings.enabled) {
             return;
         }
+            console.log("_onClickLeft", event);
+
+    //     if (super.hasPreview) {
+    //         console.log("has preview");
+    //         this._onDragLeftDrop(event);
+    //         console.log("drag left drop done, has preview", super.hasPreview);
+    //    }
 
         const interaction = event.interactionData;
 
@@ -103,13 +151,21 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
 
         // Create a pending MeasuredTemplateDocument
         const tool = game.activeTool === 'inFront' ? 'cone' : game.activeTool;
-        const previewData = {
+        const angle =
+            tool === CONST.MEASURED_TEMPLATE_TYPES.CONE
+                ? CONFIG.MeasuredTemplate.defaults.angle
+                : tool === CONFIG.DH.GENERAL.templateTypes.INFRONT
+                    ? '180'
+                    : undefined;
+       const previewData = {
             user: game.user.id,
             t: tool,
             x: interaction.origin.x,
             y: interaction.origin.y,
+            width: tool === CONST.MEASURED_TEMPLATE_TYPES.RAY ? 5 : undefined,
+            angle: angle,
             sort: Math.max(this.getMaxSort() + 1, 0),
-            distance: rangeMeasurementSettings.close,
+            distance: game.user.flags.preset,
             direction: 0,
             fillColor: game.user.color || '#FF0000',
             hidden: event.altKey
@@ -157,14 +213,14 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
     }
 
     _onDragLeftMove(event) {
-        if (event.ctrlKey) {
+        if (game.user.flags?.preset) {
             return;
         }
         super._onDragLeftMove(event);
     }
 
     _onDragLeftStart(event) {
-        if (event.ctrlKey) {
+        if (game.user.flags?.preset) {
             return;
         }
 
@@ -198,5 +254,10 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
         doc._object = template;
         interaction.preview = this.preview.addChild(template);
         template.draw();
+    }
+
+    _onDragLeftDrop(event) {
+        console.log("_onDragLeftDrop", event);
+        super._onDragLeftDrop(event);
     }
 }

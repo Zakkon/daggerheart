@@ -178,21 +178,6 @@ Hooks.on('ready', async () => {
     runMigrations();
 });
 
-Hooks.on("getSceneControlButtons", (controls) => {
-    const shield = {
-        icon: "fa-regular fa-shield",
-        name: "shield",
-        order: 0,
-        title: "Shield"
-    };
-    console.log("controls.templates.tools", controls.templates.tools);
-
-    const {...toolBits } = controls.templates.tools;
-
-    controls.templates.tools = { shield, ...toolBits };
-    console.log("controls", controls);
-});
-
 Hooks.once('dicesoniceready', () => {});
 
 Hooks.on('renderChatMessageHTML', (_, element, message) => {
