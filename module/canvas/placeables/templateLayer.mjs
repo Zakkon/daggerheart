@@ -1,7 +1,7 @@
 export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer {
 
     static handlePreset(event, active) {
-        console.log("handlePreset", event, active);
+        //console.log("handlePreset", event, active);
         const rangeMeasurementSettings = game.settings.get(
             CONFIG.DH.id,
             CONFIG.DH.SETTINGS.gameSettings.variantRules
@@ -30,6 +30,8 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
             game.user.flags.preset = rangeMeasurementSettings.melee;
         }
         console.log("preset is now: ", game.user.flags?.preset);
+        const button = event.srcElement;
+        button.ariaLabel = 'Preset Measurement Templates' + (game.user.flags?.preset ? '' : ': ' +  game.user.flags.preset);
     }
 
     static prepareSceneControls() {
@@ -48,7 +50,7 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
                 presets: {
                     name: 'presets',
                     order: 0,
-                    title: 'Preset Templates', // LOCALISE
+                    title: 'Preset Measurement Templates', // LOCALISE
                     icon: 'fa-solid fa-shield', // Need icon
                     onChange: (event, active) => DhTemplateLayer.handlePreset(event, active),
                     button: true
@@ -122,11 +124,49 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
         };
     }
 
+    #buildPreviewData(event, distance, x, y) {
+        const defaults = CONFIG.MeasuredTemplate.defaults;
+        const tool = game.activeTool === 'inFront' ? 'cone' : game.activeTool;
+        console.log("game.activeTool", game.activeTool);
+        console.log("tool", tool);
+        const angle =
+            game.activeTool === CONST.MEASURED_TEMPLATE_TYPES.CONE
+                ? CONFIG.MeasuredTemplate.defaults.angle
+                : game.activeTool === CONFIG.DH.GENERAL.templateTypes.INFRONT
+                    ? '180'
+                    : undefined;
+        const width = 
+            game.activeTool === CONST.MEASURED_TEMPLATE_TYPES.RAY 
+                ? defaults.width * canvas.dimensions.distance 
+                : undefined;
+        const direction = 
+            game.activeTool === CONST.MEASURED_TEMPLATE_TYPES.RECTANGLE
+                    ? 45
+                    : 0;
+        const previewData = {
+            user: game.user.id,
+            t: tool,
+            x: x,
+            y: y,
+            width: width,
+            angle: angle,
+            sort: Math.max(this.getMaxSort() + 1, 0),
+            distance: distance,
+            direction: direction,
+            fillColor: game.user.color || '#FF0000',
+            hidden: event.altKey
+        };
+        //console.log("previewData", previewData);
+
+        return previewData;
+
+    }
+
     _onClickLeft(event) {
-        // if (!(game.user.flags?.preset)) {
+        if (!(game.user.flags?.preset)) {
             super._onClickLeft(event);
-        //     return;
-        // }
+            return;
+        }
 
         const rangeMeasurementSettings = game.settings.get(
             CONFIG.DH.id,
@@ -136,44 +176,13 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
         if (!rangeMeasurementSettings.enabled) {
             return;
         }
-            console.log("_onClickLeft", event);
-
-    //     if (super.hasPreview) {
-    //         console.log("has preview");
-    //         this._onDragLeftDrop(event);
-    //         console.log("drag left drop done, has preview", super.hasPreview);
-    //    }
 
         const interaction = event.interactionData;
 
         // Snap the origin to the grid
         if (!event.shiftKey) interaction.origin = this.getSnappedPoint(interaction.origin);
 
-        // Create a pending MeasuredTemplateDocument
-        const tool = game.activeTool === 'inFront' ? 'cone' : game.activeTool;
-        const angle =
-            tool === CONST.MEASURED_TEMPLATE_TYPES.CONE
-                ? CONFIG.MeasuredTemplate.defaults.angle
-                : tool === CONFIG.DH.GENERAL.templateTypes.INFRONT
-                    ? '180'
-                    : undefined;
-       const previewData = {
-            user: game.user.id,
-            t: tool,
-            x: interaction.origin.x,
-            y: interaction.origin.y,
-            width: tool === CONST.MEASURED_TEMPLATE_TYPES.RAY ? 5 : undefined,
-            angle: angle,
-            sort: Math.max(this.getMaxSort() + 1, 0),
-            distance: game.user.flags.preset,
-            direction: 0,
-            fillColor: game.user.color || '#FF0000',
-            hidden: event.altKey
-        };
-        const defaults = CONFIG.MeasuredTemplate.defaults;
-        if (game.activeTool === 'cone') previewData.angle = defaults.angle;
-        else if (game.activeTool === 'inFront') previewData.angle = 180;
-        else if (game.activeTool === 'ray') previewData.width = defaults.width * canvas.dimensions.distance;
+        const previewData = this.#buildPreviewData(event, game.user.flags.preset, interaction.origin.x, interaction.origin.y);
         const cls = foundry.utils.getDocumentClass('MeasuredTemplate');
         const doc = new cls(previewData, { parent: canvas.scene });
 
@@ -182,34 +191,7 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
         doc._object = template;
         interaction.preview = this.preview.addChild(template);
         template.draw();
-
-        // const type = game.activeTool === 'inFront' ? 'cone' : game.activeTool;
-        // const interaction = event.interactionData;
-
-        // // Snap the origin to the grid
-        // if (!event.shiftKey) interaction.origin = this.getSnappedPoint(interaction.origin);
-
-        // // TODO
-        // const distanceValue = rangeMeasurementSettings.close;
-
-        // const usedType = type === 'inFront' ? 'cone' : type === 'emanation' ? 'circle' : type;
-        // const angle =
-        //     type === CONST.MEASURED_TEMPLATE_TYPES.CONE
-        //         ? CONFIG.MeasuredTemplate.defaults.angle
-        //         : type === CONFIG.DH.GENERAL.templateTypes.INFRONT
-        //             ? '180'
-        //             : undefined;
-        // const data = {
-        //     x: interaction.origin.x,
-        //     y: interaction.origin.y,
-        //     t: usedType,
-        //     distance: distanceValue,
-        //     width: type === CONST.MEASURED_TEMPLATE_TYPES.RAY ? 5 : undefined,
-        //     angle: angle,
-        // };
-
-        // CONFIG.ux.TemplateManager.createPreview(data);
-        // event.stopPropagation();
+        super._onDragLeftDrop(event);
     }
 
     _onDragLeftMove(event) {
@@ -229,23 +211,7 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
         // Snap the origin to the grid
         if (!event.shiftKey) interaction.origin = this.getSnappedPoint(interaction.origin);
 
-        // Create a pending MeasuredTemplateDocument
-        const tool = game.activeTool === 'inFront' ? 'cone' : game.activeTool;
-        const previewData = {
-            user: game.user.id,
-            t: tool,
-            x: interaction.origin.x,
-            y: interaction.origin.y,
-            sort: Math.max(this.getMaxSort() + 1, 0),
-            distance: 1,
-            direction: 0,
-            fillColor: game.user.color || '#FF0000',
-            hidden: event.altKey
-        };
-        const defaults = CONFIG.MeasuredTemplate.defaults;
-        if (game.activeTool === 'cone') previewData.angle = defaults.angle;
-        else if (game.activeTool === 'inFront') previewData.angle = 180;
-        else if (game.activeTool === 'ray') previewData.width = defaults.width * canvas.dimensions.distance;
+        const previewData = this.#buildPreviewData(event, 1, interaction.origin.x, interaction.origin.y);
         const cls = foundry.utils.getDocumentClass('MeasuredTemplate');
         const doc = new cls(previewData, { parent: canvas.scene });
 
@@ -254,10 +220,5 @@ export default class DhTemplateLayer extends foundry.canvas.layers.TemplateLayer
         doc._object = template;
         interaction.preview = this.preview.addChild(template);
         template.draw();
-    }
-
-    _onDragLeftDrop(event) {
-        console.log("_onDragLeftDrop", event);
-        super._onDragLeftDrop(event);
     }
 }
