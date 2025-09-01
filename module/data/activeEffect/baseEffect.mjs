@@ -3,6 +3,11 @@ export default class BaseEffect extends foundry.abstract.TypeDataModel {
         const fields = foundry.data.fields;
 
         return {
+            conditional: new fields.SchemaField({
+                field: new fields.StringField({required: true, nullable: true}),
+                operator: new fields.StringField({required: true, choices: foundry.applications.ux.SearchFilter.OPERATORS, initial: 'EQUALS'}),
+                value: new fields.StringField({required: true})
+            }),
             rangeDependence: new fields.SchemaField({
                 enabled: new fields.BooleanField({
                     required: true,

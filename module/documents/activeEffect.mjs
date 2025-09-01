@@ -1,6 +1,19 @@
 import { itemAbleRollParse } from '../helpers/utils.mjs';
 
 export default class DhActiveEffect extends foundry.documents.ActiveEffect {
+
+    /* -------------------------------------------- */
+
+    /** @inheritdoc */
+    // static defineSchema() {
+    //     const fields = foundry.data.fields;
+
+    //     return {
+    //         ...super.defineSchema(),
+    //         test: new fields.StringField()
+    //     }
+    // }
+
     /* -------------------------------------------- */
     /*  Properties                                  */
     /* -------------------------------------------- */
@@ -85,6 +98,14 @@ export default class DhActiveEffect extends foundry.documents.ActiveEffect {
         change.value = evalValue ?? change.value;
         super.applyField(model, change, field);
     }
+    
+    /**@inheritdoc*/
+    apply(actor, change) {
+        if(!this.verifyConditional(actor)) return {};
+        // const changes = super.apply(actor, change);
+        // console.log(actor, change, changes);
+        return super.apply(actor, change);
+    }
 
     /**
      * Altered Foundry safeEval to allow non-numeric return
@@ -102,6 +123,13 @@ export default class DhActiveEffect extends foundry.documents.ActiveEffect {
         }
 
         return result;
+    }
+
+    verifyConditional(actor) {
+        if(!this.system.conditional.key) return true;
+        // const prop = foundry.utils.getProperty(actor, this.system.conditional.key);
+        // if(prop === undefined) return false;
+        return foundry.applications.ux.SearchFilter.evaluateFilter(actor, this.system.conditional);
     }
 
     /**

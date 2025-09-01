@@ -33,7 +33,9 @@
             }
         }
     },
-
+    "EFFECT": {
+        "ChangeFilter": "Filter"
+    },
     "DAGGERHEART": {
         "ACTIONS": {
             "TYPES": {
