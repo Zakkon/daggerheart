@@ -34,7 +34,8 @@
         }
     },
     "EFFECT": {
-        "ChangeFilter": "Filter"
+        "ChangeFilter": "Filter",
+        "ChangeNegate": "Negate"
     },
     "DAGGERHEART": {
         "ACTIONS": {
@@ -1945,6 +1946,11 @@
             "basics": "Basics",
             "bonus": "Bonus",
             "burden": "Burden",
+            "conditional": {
+                "label": "Condition",
+                "hint": "(Optionnal) Set a condition that need to be verified to apply effects below.",
+                "notMet": "Condition Not Met"
+            },
             "continue": "Continue",
             "criticalSuccess": "Critical Success",
             "criticalShort": "Critical",

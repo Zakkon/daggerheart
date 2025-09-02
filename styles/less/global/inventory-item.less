@@ -132,6 +132,12 @@
                         background: light-dark(@dark-15, @beige-15);
                         border: 1px solid light-dark(@dark, @beige);
                         border-radius: 3px;
+
+                        &:has(i) {
+                            color: @red;
+                            border-color: @red;
+                            background-color: @medium-red-10;
+                        }
                     }
 
                     .label {

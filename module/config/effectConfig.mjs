@@ -1,4 +1,5 @@
 import { range } from '../config/generalConfig.mjs';
+import { capitalize } from '../helpers/utils.mjs';
 
 export const valueTypes = {
     numberString: {
@@ -62,3 +63,9 @@ export const effectTypes = {
         }
     }
 };
+
+export const conditionalTypes = () => {
+    const operators = {};
+    Object.entries(foundry.applications.ux.SearchFilter.OPERATORS).forEach(([key, value]) => operators[value] = key.replaceAll('_', ' ').toLowerCase().capitalize());
+    return operators;
+}

@@ -62,7 +62,7 @@
                 </div>
             </div>
 
-            {{#if document.system.armor.system.marks}}
+            {{!-- {{#if document.system.armor.system.marks}}
                 <div class="status-bar armor-slots">
                     <div class='status-value'>
                         <p><input class="bar-input armor-marks-input" value="{{document.system.armor.system.marks.value}}" type="number"></p>
@@ -73,6 +73,22 @@
                         class='progress-bar stress-color'
                         value='{{document.system.armor.system.marks.value}}'
                         max='{{document.system.armorScore}}'
+                    ></progress>
+                    <div class="status-label">
+                        <h4>{{localize "DAGGERHEART.GENERAL.armorSlots"}}</h4>
+                    </div>
+                </div> --}}
+            {{#if document.system.resources.armor.max}}
+                <div class="status-bar armor-slots">
+                    <div class='status-value'>
+                        <p><input class="bar-input armor-marks-input" value="{{document.system.resources.armor.value}}" type="number"></p>
+                        <p>/</p>
+                        <p class="bar-label">{{document.system.resources.armor.max}}</p>
+                    </div>
+                    <progress
+                        class='progress-bar stress-color'
+                        value='{{document.system.resources.armor.value}}'
+                        max='{{document.system.resources.armor.max}}'
                     ></progress>
                     <div class="status-label">
                         <h4>{{localize "DAGGERHEART.GENERAL.armorSlots"}}</h4>

@@ -5,8 +5,9 @@ export default class BaseEffect extends foundry.abstract.TypeDataModel {
         return {
             conditional: new fields.SchemaField({
                 field: new fields.StringField({required: true, nullable: true}),
-                operator: new fields.StringField({required: true, choices: foundry.applications.ux.SearchFilter.OPERATORS, initial: 'EQUALS'}),
-                value: new fields.StringField({required: true})
+                operator: new fields.StringField({required: true, choices: CONFIG.DH.EFFECTS.conditionalTypes(), initial: 'equals'}),
+                value: new fields.StringField({required: true}),
+                negate: new fields.BooleanField({initial: false})
             }),
             rangeDependence: new fields.SchemaField({
                 enabled: new fields.BooleanField({
