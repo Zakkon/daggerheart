@@ -2085,6 +2085,10 @@
                     "base": "Base Thresholds",
                     "major": "Major Threshold",
                     "severe": "Severe Threshold"
+                },
+                "switch": {
+                    "title": "Armor Swap",
+                    "content": "Reset Marked Armor Slots ?"
                 }
             },
             "Beastform": {

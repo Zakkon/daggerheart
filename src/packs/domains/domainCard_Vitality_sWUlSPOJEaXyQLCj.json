@@ -85,7 +85,7 @@
       },
       "changes": [
         {
-          "key": "system.resources.hitPoints",
+          "key": "system.resources.hitPoints.max",
           "mode": 2,
           "value": "1",
           "priority": null

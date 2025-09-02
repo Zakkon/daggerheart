@@ -35,7 +35,14 @@ export default class DhCharacter extends BaseDataActor {
                     'DAGGERHEART.ACTORS.Character.maxHPBonus'
                 ),
                 stress: resourceField(6, 0, 'DAGGERHEART.GENERAL.stress', true),
-                hope: resourceField(6, 2, 'DAGGERHEART.GENERAL.hope')
+                hope: resourceField(6, 2, 'DAGGERHEART.GENERAL.hope'),
+                armor: resourceField(
+                    0,
+                    0,
+                    '',
+                    true,
+                    ''
+                )
             }),
             traits: new fields.SchemaField({
                 agility: attributeField('DAGGERHEART.CONFIG.Traits.agility.name'),
@@ -631,11 +638,8 @@ export default class DhCharacter extends BaseDataActor {
         this.resources.hope.value = Math.min(baseHope, this.resources.hope.max);
         this.attack.roll.trait = this.rules.attack.roll.trait ?? this.attack.roll.trait;
 
-        this.resources.armor = {
-            value: this.armor?.system?.marks?.value ?? 0,
-            max: this.armorScore,
-            isReversed: true
-        };
+        this.resources.armor.max = this.armorScore;
+        if(this.resources.armor.value > this.resources.armor.max) this.resources.armor.value = this.resources.armor.max;
 
         this.attack.damage.parts[0].value.custom.formula = `@prof${this.basicAttackDamageDice}${this.rules.attack.damage.bonus ? ` + ${this.rules.attack.damage.bonus}` : ''}`;
     }

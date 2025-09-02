@@ -187,14 +187,6 @@ export default class BaseDataItem extends foundry.abstract.TypeDataModel {
         if (allowed === false) return false;
 
         addLinkedItemsDiff(changed.system?.features, this.features, options);
-
-        const autoSettings = game.settings.get(CONFIG.DH.id, CONFIG.DH.SETTINGS.gameSettings.Automation);
-        const armorChanged =
-            changed.system?.marks?.value !== undefined && changed.system.marks.value !== this.marks.value;
-        if (armorChanged && autoSettings.resourceScrollTexts && this.parent.parent?.type === 'character') {
-            const armorData = getScrollTextData(this.parent.parent.system.resources, changed.system.marks, 'armor');
-            options.scrollingTextData = [armorData];
-        }
     }
 
     _onUpdate(changed, options, userId) {
