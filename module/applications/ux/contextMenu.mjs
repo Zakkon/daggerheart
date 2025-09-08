@@ -58,11 +58,11 @@ export default class DHContextMenu extends foundry.applications.ux.ContextMenu {
      * @param {ContextMenuEntry[]} menuItems - An Array of entries to display in the menu
      * @param {ContextMenuOptions} [options] - Additional options to configure the context menu.
      */
-    constructor(container, selector, menuItems, options) {
+    constructor(container, selector, menuItems, options={}) {
         super(container, selector, menuItems, options);
 
         /** @deprecated since v13 until v15 */
-        this.#jQuery = options.jQuery;
+        this.#jQuery = !!options.jQuery;
     }
 
     /**
